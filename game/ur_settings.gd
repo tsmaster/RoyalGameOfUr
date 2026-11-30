@@ -1,0 +1,11 @@
+class_name UrSettings
+extends RefCounted
+## Choices the root context hands to the screens that need them. They last
+## until the game is closed.
+
+enum Level { EASY, NORMAL }
+enum First { LIGHT, DARK, RANDOM }
+
+var level := Level.NORMAL
+var first := First.LIGHT
+var fast := false
