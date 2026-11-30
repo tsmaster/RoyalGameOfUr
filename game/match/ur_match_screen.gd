@@ -20,7 +20,10 @@ var _pause_items: RetroMenuItem
 ## Drives every delayed step, so pausing it pauses the match.
 var _timer: Timer
 var _next_step := Callable()
-var _selected := 0
+## The worker thread task choosing the computer's move, or -1.
+var _task := -1
+var _thought: UrMove
+var _thinking_since := 0
 
 
 func bind_dependencies(
@@ -135,11 +138,7 @@ func _begin_phase() -> void:
 				_select(0)
 			else:
 				_board.prompt = "%s rolled %d." % [who, _match.roll_total()]
-				var agent := _agents[_match.state.current]
-				var move := agent.choose_move(_match.state, _match.moves)
-				_board.choices = [move]
-				_board.selected = 0
-				_schedule(1.0, _play.bind(move))
+				_think()
 		UrMatch.Phase.PASS:
 			var total := _match.roll_total()
 			var reason := "No move." if total > 0 else "Nothing to move."
@@ -150,6 +149,47 @@ func _begin_phase() -> void:
 			_board.prompt = "%s wins!" % winner
 			_schedule(1.8, _report_result)
 	_board.queue_redraw()
+
+
+## Starts choosing the computer's move on a worker thread, so that a slow search
+## does not freeze the screen. _process() picks up the answer.
+func _think() -> void:
+	var agent := _agents[_match.state.current]
+	# The thread gets copies, since resigning changes the match.
+	var state := _match.state.clone()
+	var moves := _match.moves.duplicate()
+	_thinking_since = Time.get_ticks_msec()
+	_task = WorkerThreadPool.add_task(
+		func() -> void: _thought = agent.choose_move(state, moves)
+	)
+
+
+func _process(_delta: float) -> void:
+	if _task == -1 or not WorkerThreadPool.is_task_completed(_task):
+		return
+	_finish_thinking()
+	# The match may have been resigned in the meantime.
+	if _match.phase != UrMatch.Phase.MOVE:
+		return
+	_board.choices = [_thought]
+	_board.selected = 0
+	_board.queue_redraw()
+	# Time spent thinking counts toward the pause before the move.
+	var spent := (Time.get_ticks_msec() - _thinking_since) / 1000.0
+	var wait := maxf(_delay(1.0) - spent, 0.1)
+	_next_step = _play.bind(_thought)
+	_timer.start(wait)
+
+
+## Waits for the thinking task, which must happen once for every task started.
+func _finish_thinking() -> void:
+	if _task != -1:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+
+
+func tear_down() -> void:
+	_finish_thinking()
 
 
 func _roll() -> void:

@@ -91,3 +91,30 @@ func test_clicking_rolls_then_moves_the_clicked_piece() -> void:
 	_click(UrBoardView.spot(UrState.Player.LIGHT, 0))
 	await await_millis(800)
 	assert_int(game.state.count_at(UrState.Player.LIGHT, 2)).is_equal(1)
+
+
+func test_hard_computer_moves_on_its_turn() -> void:
+	root.settings.level = UrSettings.Level.HARD
+	root.settings.first = UrSettings.First.DARK
+	root.settings.fast = true
+	await root.mount_match(UrMainMenu.Choice.VS_COMPUTER)
+	var screen: UrMatchScreen = root.get_child_context()
+	var game := screen.get_match()
+	var deadline := Time.get_ticks_msec() + 20000
+	while (
+		game.state.current != UrState.Player.LIGHT
+		and Time.get_ticks_msec() < deadline
+	):
+		await get_tree().process_frame
+	assert_int(game.state.current).is_equal(UrState.Player.LIGHT)
+
+
+func test_leaving_while_the_computer_thinks_is_safe() -> void:
+	root.settings.level = UrSettings.Level.HARD
+	await root.mount_match(UrMainMenu.Choice.WATCH)
+	var screen: UrMatchScreen = root.get_child_context()
+	screen._timer.stop()
+	screen.get_match().roll([1, 1, 0, 0] as Array[int])
+	screen._begin_phase()
+	await root.mount_main_menu()
+	assert_object(root.get_child_context()).is_instanceof(UrMainMenu)

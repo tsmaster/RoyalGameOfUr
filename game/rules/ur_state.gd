@@ -15,6 +15,8 @@ const HOME := 15
 const FIRST_SHARED := 5
 const LAST_SHARED := 12
 const ROSETTES: Array[int] = [4, 8, 14]
+## The rosette in the shared row.
+const CENTER := 8
 const NOBODY := -1
 
 ## Whose turn it is.
@@ -57,6 +59,11 @@ func count_at(player: int, progress: int) -> int:
 		if _progress[player * PIECES + i] == progress:
 			count += 1
 	return count
+
+
+## The progress of one of `player`'s pieces, 0 to PIECES - 1.
+func progress_of(player: int, piece: int) -> int:
+	return _progress[player * PIECES + piece]
 
 
 ## Moves one of `player`'s pieces, ignoring the rules. For setting up

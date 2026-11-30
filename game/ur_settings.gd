@@ -3,7 +3,7 @@ extends RefCounted
 ## Choices the root context hands to the screens that need them. They last
 ## until the game is closed.
 
-enum Level { EASY, NORMAL }
+enum Level { EASY, NORMAL, HARD }
 enum First { LIGHT, DARK, RANDOM }
 
 var level := Level.NORMAL

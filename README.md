@@ -26,19 +26,28 @@ Set `GODOT` if the binary is not called `godot`.
 | Folder | Contents |
 |---|---|
 | `game/rules/` | Position, moves and dice. No scene tree. |
-| `game/ai/` | Computer players. Easy is random; Normal scores one move ahead. |
+| `game/ai/` | Computer players. Easy is random; Normal scores one move ahead; Hard searches three decisions ahead with expectiminimax. |
+| `tools/` | Strength measurement for the computer players. |
 | `game/match/` | Turn sequence, match screen and board drawing. |
 | `game/screens/` | Main menu, settings and results. |
 | `game/ur_root.gd` | Root context that switches between screens. |
-| `addons/` | `bdg_context`, `bdg_retro_menu` (from [BDG-Godot-Addons](https://github.com/tsmaster/BDG-Godot-Addons)) and gdUnit4. |
+| `addons/` | `bdg_context`, `bdg_retro_menu` (from [BDG-Godot-Addons](https://github.com/tsmaster/BDG-Godot-Addons)), `bdg_board_game_ai` (from [BDGBoardGameAI](https://github.com/tsmaster/BDGBoardGameAI)) and gdUnit4. |
 
 ## Tests and lint
 
 ```
 godot --headless --path . --import                      # once on a fresh checkout
 GODOT_BIN="$(which godot)" bash addons/gdUnit4/runtest.sh -a res://test
-gdformat --line-length 80 game test
-gdlint game test
+gdformat --line-length 80 game test tools
+gdlint game test tools
+```
+
+## Computer strength
+
+To play Hard (here at depth 3) against Normal over 125 games with seed 1:
+
+```
+godot --headless --path . -s tools/ur_tournament.gd -- 3 125 1
 ```
 
 ## Credits

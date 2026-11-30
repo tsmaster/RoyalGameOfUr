@@ -65,8 +65,11 @@ func make_agents(mode: int) -> Array[UrAgent]:
 
 
 func _make_agent() -> UrAgent:
-	if settings.level == UrSettings.Level.EASY:
-		return UrRandomAgent.new(rng)
+	match settings.level:
+		UrSettings.Level.EASY:
+			return UrRandomAgent.new(rng)
+		UrSettings.Level.HARD:
+			return UrSearchAgent.new(rng)
 	return UrGreedyAgent.new()
 
 

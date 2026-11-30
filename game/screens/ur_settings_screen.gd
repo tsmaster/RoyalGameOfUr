@@ -4,7 +4,7 @@ extends UrScreen
 
 signal back_requested
 
-enum Item { EASY, NORMAL, LIGHT, DARK, RANDOM, FAST, BACK }
+enum Item { EASY, NORMAL, HARD, LIGHT, DARK, RANDOM, FAST, BACK }
 enum Group { LEVEL, FIRST }
 
 var _settings: UrSettings
@@ -32,6 +32,7 @@ func setup() -> void:
 	for entry: Array in [
 		["Easy", UrSettings.Level.EASY, Item.EASY],
 		["Normal", UrSettings.Level.NORMAL, Item.NORMAL],
+		["Hard", UrSettings.Level.HARD, Item.HARD],
 	]:
 		level.add_radio(
 			entry[0], Group.LEVEL, _settings.level == entry[1], entry[2]
@@ -56,6 +57,8 @@ func _on_item_toggled(item: RetroMenuItem) -> void:
 			_settings.level = UrSettings.Level.EASY
 		Item.NORMAL:
 			_settings.level = UrSettings.Level.NORMAL
+		Item.HARD:
+			_settings.level = UrSettings.Level.HARD
 		Item.LIGHT:
 			_settings.first = UrSettings.First.LIGHT
 		Item.DARK:
